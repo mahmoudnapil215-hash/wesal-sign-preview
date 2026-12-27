@@ -1,0 +1,286 @@
+{
+ "source": "AGGREGATED_DATA.csv (Mendeley 10.17632/39tbt2jd7r.3)",
+ "note": "Arabic is a best reading of the author transliteration; entries marked check need a native ESL signer to confirm before they appear in the app.",
+ "classes": [
+  {
+   "latin": "3amel eh",
+   "arabic": "عامل إيه",
+   "status": "ok"
+  },
+  {
+   "latin": "3ieb",
+   "arabic": "عيب",
+   "status": "ok"
+  },
+  {
+   "latin": "3rabia",
+   "arabic": "عربية",
+   "status": "ok"
+  },
+  {
+   "latin": "3waz",
+   "arabic": "عايز",
+   "status": "check"
+  },
+  {
+   "latin": "akhoia",
+   "arabic": "أخويا",
+   "status": "ok"
+  },
+  {
+   "latin": "alam",
+   "arabic": "علم",
+   "status": "check"
+  },
+  {
+   "latin": "bhab",
+   "arabic": "بحب",
+   "status": "ok"
+  },
+  {
+   "latin": "bkrh",
+   "arabic": "بكره",
+   "status": "ok"
+  },
+  {
+   "latin": "bsor3a",
+   "arabic": "بسرعة",
+   "status": "ok"
+  },
+  {
+   "latin": "delwaty",
+   "arabic": "دلوقتي",
+   "status": "ok"
+  },
+  {
+   "latin": "docktor",
+   "arabic": "دكتور",
+   "status": "ok"
+  },
+  {
+   "latin": "efrdha",
+   "arabic": "افرضها",
+   "status": "check"
+  },
+  {
+   "latin": "ehtrem nfsk",
+   "arabic": "احترم نفسك",
+   "status": "ok"
+  },
+  {
+   "latin": "elnhrda",
+   "arabic": "النهاردة",
+   "status": "ok"
+  },
+  {
+   "latin": "ermy wra dhrk",
+   "arabic": "ارمي ورا ضهرك",
+   "status": "check"
+  },
+  {
+   "latin": "fatan",
+   "arabic": "فتان",
+   "status": "check"
+  },
+  {
+   "latin": "fe sark",
+   "arabic": "في سرك",
+   "status": "check"
+  },
+  {
+   "latin": "flos",
+   "arabic": "فلوس",
+   "status": "ok"
+  },
+  {
+   "latin": "fokk many",
+   "arabic": "فكّ مني",
+   "status": "check"
+  },
+  {
+   "latin": "gomma",
+   "arabic": "جمعة",
+   "status": "ok"
+  },
+  {
+   "latin": "harmy",
+   "arabic": "حرامي",
+   "status": "check"
+  },
+  {
+   "latin": "hba hba",
+   "arabic": "حبة حبة",
+   "status": "ok"
+  },
+  {
+   "latin": "helw awy",
+   "arabic": "حلو أوي",
+   "status": "ok"
+  },
+  {
+   "latin": "hta hta",
+   "arabic": "حتة حتة",
+   "status": "ok"
+  },
+  {
+   "latin": "kdab",
+   "arabic": "كداب",
+   "status": "ok"
+  },
+  {
+   "latin": "khaif",
+   "arabic": "خايف",
+   "status": "ok"
+  },
+  {
+   "latin": "khaly balk",
+   "arabic": "خلي بالك",
+   "status": "ok"
+  },
+  {
+   "latin": "khatbty",
+   "arabic": "خطيبتي",
+   "status": "ok"
+  },
+  {
+   "latin": "kolya",
+   "arabic": "كلية",
+   "status": "ok"
+  },
+  {
+   "latin": "ktab",
+   "arabic": "كتاب",
+   "status": "ok"
+  },
+  {
+   "latin": "mafish",
+   "arabic": "مفيش",
+   "status": "ok"
+  },
+  {
+   "latin": "makar",
+   "arabic": "مكر",
+   "status": "check"
+  },
+  {
+   "latin": "manzel",
+   "arabic": "منزل",
+   "status": "ok"
+  },
+  {
+   "latin": "mash mashy",
+   "arabic": "ماش ماشي",
+   "status": "check"
+  },
+  {
+   "latin": "mashy",
+   "arabic": "ماشي",
+   "status": "ok"
+  },
+  {
+   "latin": "meraty",
+   "arabic": "مراتي",
+   "status": "ok"
+  },
+  {
+   "latin": "mohands",
+   "arabic": "مهندس",
+   "status": "ok"
+  },
+  {
+   "latin": "moshwash",
+   "arabic": "مشوش",
+   "status": "check"
+  },
+  {
+   "latin": "msh 3waz",
+   "arabic": "مش عايز",
+   "status": "check"
+  },
+  {
+   "latin": "oda",
+   "arabic": "أودة",
+   "status": "ok"
+  },
+  {
+   "latin": "sabhl elkheer",
+   "arabic": "صباح الخير",
+   "status": "check"
+  },
+  {
+   "latin": "sabhlala",
+   "arabic": "صباح لا لا",
+   "status": "check"
+  },
+  {
+   "latin": "sadak",
+   "arabic": "صدق",
+   "status": "check"
+  },
+  {
+   "latin": "sahby",
+   "arabic": "صاحبي",
+   "status": "ok"
+  },
+  {
+   "latin": "sbak",
+   "arabic": "سباك",
+   "status": "check"
+  },
+  {
+   "latin": "shar3",
+   "arabic": "شارع",
+   "status": "ok"
+  },
+  {
+   "latin": "shbak",
+   "arabic": "شباك",
+   "status": "ok"
+  },
+  {
+   "latin": "t3ban",
+   "arabic": "تعبان",
+   "status": "ok"
+  },
+  {
+   "latin": "tmam",
+   "arabic": "تمام",
+   "status": "ok"
+  },
+  {
+   "latin": "whashny",
+   "arabic": "وحشتني",
+   "status": "ok"
+  },
+  {
+   "latin": "whda whda",
+   "arabic": "واحدة واحدة",
+   "status": "ok"
+  },
+  {
+   "latin": "y7takr",
+   "arabic": "يحتكر",
+   "status": "check"
+  },
+  {
+   "latin": "yabky",
+   "arabic": "يبكي",
+   "status": "ok"
+  },
+  {
+   "latin": "yadhk",
+   "arabic": "يضحك",
+   "status": "ok"
+  },
+  {
+   "latin": "yallhwy",
+   "arabic": "يا لهوي",
+   "status": "ok"
+  },
+  {
+   "latin": "yshtm",
+   "arabic": "يشتم",
+   "status": "ok"
+  }
+ ]
+}
