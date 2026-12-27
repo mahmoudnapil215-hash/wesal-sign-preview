@@ -165,14 +165,6 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  document.querySelectorAll('.speed-pill').forEach((b) => {
-    b.addEventListener('click', () => {
-      document.querySelectorAll('.speed-pill').forEach((x) => x.classList.remove('active'));
-      b.classList.add('active');
-      state.rate = parseFloat(b.dataset.rate);
-    });
-  });
-
   el('clear').addEventListener('click', () => {
     speechSynthesis.cancel();
     setWave(false);
