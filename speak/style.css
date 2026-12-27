@@ -42,18 +42,20 @@ body {
 
 /* ---------- header ---------- */
 .bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 1.6rem;
+  gap: 1.2rem;
   padding: 2.6rem 0 0;
   flex: 0 0 auto;
 }
+.bar .ghost-btn { grid-column: 1; justify-self: start; }
+.brand { grid-column: 2; }
+.bar-spacer { grid-column: 3; }
 .titles { text-align: center; flex: 1; }
 .titles h1 { margin: 0; font-size: max(2.6rem, 26px); font-weight: 700; }
 .titles p { margin: 0.4rem 0 0; font-size: 1.45rem; color: var(--txt-3); }
 .brand {
-  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -67,7 +69,7 @@ body {
   display: flex; align-items: center; justify-content: center;
   flex: 0 0 auto;
 }
-.brand .titles { text-align: right; flex: 0 1 auto; }
+.brand .titles { text-align: center; flex: 0 1 auto; }
 .brand .titles h1 { font-size: max(2.8rem, 28px); font-weight: 700; letter-spacing: 0.02em; }
 .brand .titles p { margin-top: 0.2rem; font-size: max(1.6rem, 16px); color: var(--txt-2); }
 
@@ -78,8 +80,7 @@ body {
   justify-content: center;
   gap: 0.5rem;
   flex: 1 1 auto;
-  min-height: 7rem;
-  padding-bottom: 4rem;
+  min-height: 9rem;
   margin: 0.4rem 0 0;
   opacity: 0.5;
   transition: opacity 220ms ease;
@@ -117,8 +118,9 @@ body {
 }
 .ghost-btn {
   flex: 0 0 auto;
+  white-space: nowrap;
   display: inline-flex; align-items: center; gap: 0.8rem;
-  height: 5.2rem; padding: 0 1.8rem;
+  height: 4.4rem; padding: 0 1.5rem;
   border-radius: 99rem;
   border: 1px solid var(--line);
   background: #0E0F12;
@@ -179,27 +181,20 @@ body {
   position: absolute;
   inset: 0;
   display: flex;
-  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 1.4rem;
-  transform: translateY(-10%);
-  opacity: 0.07;
+  transform: translateY(-16%);
   pointer-events: none;
   z-index: 0;
   user-select: none;
 }
 .watermark img {
-  width: 8.8rem;
+  width: max(15rem, 160px);
+  max-width: 52vw;
   height: auto;
-}
-.watermark span {
-  font-family: "Cairo", sans-serif;
-  font-weight: 700;
-  font-size: 5.6rem;
-  line-height: 1;
-  color: #FFFFFF;
-  letter-spacing: 0.02em;
+  mix-blend-mode: screen;
+  opacity: 0.07;
+  display: block;
 }
 .chat {
   position: relative;
@@ -301,6 +296,6 @@ body {
   image-rendering: auto;
   filter: drop-shadow(0 0 0.6rem rgba(255,255,255,0.18));
 }
-.ghost-btn { font-size: max(1.5rem, 15px); }
+.ghost-btn { font-size: max(1.4rem, 14px); gap: 0.5rem; }
 .empty { font-size: max(1.6rem, 16px); }
 .warn { font-size: max(1.35rem, 14px); }
