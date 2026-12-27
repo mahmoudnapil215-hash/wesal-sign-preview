@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<title>وصال — مترجم الإشارة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="phone">
+
+  <!-- ============ screen 1 : live reading ============ -->
+  <section id="s1" class="screen active">
+    <header class="bar">
+      <button class="icon-btn chev" id="back1" aria-label="رجوع">›</button>
+      <div class="titles">
+        <h1>مترجم الإشارة</h1>
+        <p>إشارة ← كلام</p>
+      </div>
+      <button class="icon-btn" id="info" aria-label="معلومات">؟</button>
+    </header>
+
+    <div class="cam-card">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas id="overlay" class="overlay"></canvas>
+      <span class="cam-pill" id="cam-pill"><i class="dot"></i>الكاميرا شغالة</span>
+      <span class="bracket tl"></span><span class="bracket tr"></span>
+      <span class="bracket bl"></span><span class="bracket br"></span>
+      <span class="hint-pill">حط إيدك جوه الإطار</span>
+    </div>
+
+    <div class="readout">
+      <p class="cap" id="cap">الإشارة</p>
+      <div class="word empty" id="word">مستني إشارة</div>
+      <div class="chips">
+        <span class="chip" id="clarity-chip">وضوح عالي</span>
+        <span class="chip" id="speaking-chip" style="opacity:.45">
+          <span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          بيتكلم
+        </span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-main" id="stop1">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>
+        اسكت
+      </button>
+      <button class="btn-ghost" id="to-log">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+        الكلام
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ screen 2 : what was said ============ -->
+  <section id="s2" class="screen">
+    <header class="bar">
+      <button class="icon-btn chev" id="back2" aria-label="رجوع">›</button>
+      <div class="titles">
+        <h1>اللي اتقال</h1>
+        <p>بيتكلم لوحده أول ما يقرا الإشارة</p>
+      </div>
+      <button class="icon-btn" id="info2" aria-label="معلومات">؟</button>
+    </header>
+
+    <div class="log-head"><span>الكلام بالترتيب</span><span>الأحدث تحت</span></div>
+    <div class="log" id="log"></div>
+    <p class="log-foot">مفيش تخمين. لو مش متأكد بيسكت.</p>
+
+    <div class="actions">
+      <button class="btn-main" id="stop2">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>
+        اسكت
+      </button>
+      <button class="btn-ghost" id="clear-log">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>
+        امسح
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ screen 3 : honest fallback ============ -->
+  <section id="s3" class="screen">
+    <header class="bar">
+      <button class="icon-btn chev" id="back3" aria-label="رجوع">›</button>
+      <div class="titles">
+        <h1>مترجم الإشارة</h1>
+        <p>إشارة ← كلام</p>
+      </div>
+      <button class="icon-btn" id="info3" aria-label="معلومات">؟</button>
+    </header>
+
+    <div class="cam-card" style="flex:0 0 58rem">
+      <span class="cam-pill off"><i class="dot"></i>موقوف مؤقتًا</span>
+      <div class="cam-off-icon">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#8E9199" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 10.5V7a1 1 0 0 0-1-1H7.5M4.6 4.6A1 1 0 0 0 4 5.5V17a1 1 0 0 0 1 1h9a1 1 0 0 0 .9-.6"/>
+          <path d="m15 10.5 4-2.5v8l-2.2-1.4"/><path d="m3 3 18 18"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="alert-wrap">
+      <div class="alert-badge">!</div>
+      <h2>مش متأكد من الإشارة</h2>
+      <p>ممكن تكون إشارة مش من الإشارات اللي التطبيق اتعلمها،<br />أو الحركة مش واضحة للكاميرا.</p>
+      <p class="soft">مش هخمّن وأقول كلمة غلط.</p>
+    </div>
+
+    <div class="actions" style="flex-direction:column;gap:1.2rem">
+      <button class="btn-main small" id="type-word">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M6 14h.01M9.5 14h.01M13 14h.01M16.5 14h.01"/></svg>
+        اكتب الكلمة
+      </button>
+      <button class="btn-ghost wide" id="retry">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>
+        جرب تاني
+      </button>
+      <p class="foot" id="foot"></p>
+    </div>
+  </section>
+
+</div>
+<script type="module" src="app.js"></script>
+<script>
+  // the vocabulary size is read from the model, never hard-coded as a claim
+  Promise.all([fetch('./model.json').then(r => r.json()), fetch('./class_map.json').then(r => r.json())])
+    .then(([m, cm]) => {
+      const f = document.getElementById('foot');
+      const usable = cm.classes.filter(c => c.status === 'ok').length;
+      const ar = String(usable).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+      if (f) f.textContent = `التطبيق يعرف ${ar} إشارة بس دلوقتي.`;
+    }).catch(() => {});
+</script>
+</body>
+</html>
