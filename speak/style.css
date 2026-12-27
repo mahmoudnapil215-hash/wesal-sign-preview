@@ -183,14 +183,14 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  transform: translateY(-16%);
+  transform: translateY(-23%);
   pointer-events: none;
   z-index: 0;
   user-select: none;
 }
 .watermark img {
-  width: max(15rem, 160px);
-  max-width: 52vw;
+  width: max(22rem, 232px);
+  max-width: 72vw;
   height: auto;
   mix-blend-mode: screen;
   opacity: 0.07;
