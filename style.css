@@ -184,6 +184,22 @@ body {
 }
 
 /* ---------- readout ---------- */
+.status {
+  flex: 0 0 auto;
+  margin: 1.4rem 4rem 0;
+  padding: 0.9rem 1.4rem;
+  border-radius: 1.2rem;
+  background: #0C0D0F;
+  border: 1px solid rgba(255,255,255,0.06);
+  color: var(--txt-3);
+  font-size: max(1.15rem, 11px);
+  line-height: 1.6;
+  direction: rtl;
+  text-align: right;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.status.err { color: #E8B4B4; border-color: rgba(232,180,180,0.25); }
 .readout {
   flex: 0 0 auto;
   padding: 2.6rem 4rem 0;

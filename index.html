@@ -25,7 +25,7 @@
     </header>
 
     <div class="cam-card front" id="cam-card">
-      <video id="video" playsinline muted autoplay></video>
+      <video id="video" playsinline muted autoplay preload="auto"></video>
       <div class="beam" id="beam"></div>
       <canvas id="overlay" class="overlay"></canvas>
       <span class="cam-pill" id="cam-pill"><i class="dot"></i>الكاميرا شغالة</span>
@@ -40,6 +40,8 @@
       <span class="bracket bl"></span><span class="bracket br"></span>
       <span class="hint-pill">حط إيدك جوه الإطار</span>
     </div>
+
+    <div class="status" id="status">بيبدأ…</div>
 
     <div class="readout">
       <p class="cap" id="cap">الإشارة</p>

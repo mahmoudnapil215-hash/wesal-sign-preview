@@ -49,6 +49,7 @@ const state = {
   motionEma: 0,
   facing: 'user',
   stream: null,
+  status: { cam: '—', fallback: '', size: '—', fps: 0, pose: '—', hands: '—', seen: 0, err: '' },
   windows: [],
   windowMs: 800,
 };
@@ -212,44 +213,102 @@ function paintSpeaking() {
 
 /* ---------------- camera + loop ---------------- */
 
-async function startEngine() {
-  const { model, classMap, byLatin } = await loadModel();
-  state.model = model; state.classMap = classMap; state.byLatin = byLatin;
-  const fileset = await FilesetResolver.forVisionTasks('./assets/wasm');
-  const mk = async (kind, path, delegate) => {
-    const base = { modelAssetPath: path, delegate };
-    if (kind === 'pose') {
-      return PoseLandmarker.createFromOptions(fileset, {
-        baseOptions: base, runningMode: 'VIDEO', numPoses: 1,
-        minPoseDetectionConfidence: 0.3, minPosePresenceConfidence: 0.3, minTrackingConfidence: 0.3,
-      });
-    }
-    return HandLandmarker.createFromOptions(fileset, {
-      baseOptions: base, runningMode: 'VIDEO', numHands: 2,
-      minHandDetectionConfidence: 0.3, minHandPresenceConfidence: 0.3, minTrackingConfidence: 0.3,
-    });
-  };
-  for (const d of ['GPU', 'CPU']) {
-    try {
-      state.pose = await mk('pose', './assets/pose_landmarker.task', d);
-      state.hands = await mk('hands', './assets/hand_landmarker.task', d);
-      break;
-    } catch (e) { state.pose = null; state.hands = null; }
-  }
-  if (!state.pose) throw new Error('landmarkers unavailable');
+function setStatus() {
+  const st = state.status;
+  const box = el('status');
+  if (!box) return;
+  const line1 = `كاميرا: ${st.cam}${st.fallback ? ' (' + st.fallback + ')' : ''} · ${st.size} · ${st.fps} ف/ث`;
+  const line2 = `موديلات: pose ${st.pose} / hand ${st.hands} · إيد: ${st.seen}`;
+  const line3 = st.err ? `خطأ: ${st.err}` : '';
+  box.textContent = [line1, line2, line3].filter(Boolean).join('\n');
+  box.classList.toggle('err', !!st.err);
+}
 
-  const video = el('video');
-  const stream = await navigator.mediaDevices.getUserMedia({
-    video: {
-      facingMode: state.facing,
-      width: { ideal: 1080 }, height: { ideal: 1920 },
-      zoom: { ideal: 1 },
-    }, audio: false,
+function fail(where, e) {
+  state.status.err = `${where}: ${e && e.message ? e.message : e}`;
+  setStatus();
+}
+
+async function startEngine() {
+  try {
+    const { model, classMap, byLatin } = await loadModel();
+    state.model = model; state.classMap = classMap; state.byLatin = byLatin;
+    state.status.model = 'ok';
+  } catch (e) { fail('موديل', e); throw e; }
+
+  const hasGL = (() => {
+    try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; }
+  })();
+
+  let fileset;
+  try {
+    fileset = await FilesetResolver.forVisionTasks('./assets/wasm');
+  } catch (e) { fail('wasm', e); throw e; }
+
+  const makePose = (delegate) => PoseLandmarker.createFromOptions(fileset, {
+    baseOptions: { modelAssetPath: './assets/pose_landmarker.task', delegate },
+    runningMode: 'VIDEO', numPoses: 1,
+    minPoseDetectionConfidence: 0.3, minPosePresenceConfidence: 0.3, minTrackingConfidence: 0.3,
   });
+  const makeHands = (delegate) => HandLandmarker.createFromOptions(fileset, {
+    baseOptions: { modelAssetPath: './assets/hand_landmarker.task', delegate },
+    runningMode: 'VIDEO', numHands: 2,
+    minHandDetectionConfidence: 0.3, minHandPresenceConfidence: 0.3, minTrackingConfidence: 0.3,
+  });
+
+  const order = hasGL ? ['GPU', 'CPU'] : ['CPU'];
+  for (const d of order) {
+    try {
+      state.pose = await makePose(d);
+      state.hands = await makeHands(d);
+      state.status.pose = 'ok'; state.status.hands = 'ok';
+      state.status.delegate = d;
+      break;
+    } catch (e) {
+      state.status.pose = 'فشل'; state.status.hands = 'فشل';
+      fail('تحميل الموديل (' + d + ')', e);
+    }
+  }
+  if (!state.pose || !state.hands) throw new Error('الموديلات مش اشتغلت');
+
+  // camera: preferred facing first, then any camera
+  let stream = null;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: state.facing, width: { ideal: 1080 }, height: { ideal: 1920 }, zoom: { ideal: 1 } },
+      audio: false,
+    });
+  } catch (e) {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      state.status.fallback = 'أي كاميرا متاحة';
+    } catch (e2) {
+      state.status.cam = 'مقفولة';
+      fail('الكاميرا', e2);
+      throw e2;
+    }
+  }
   state.stream = stream;
   widen(stream);
+
+  const video = el('video');
   video.srcObject = stream;
-  await video.play();
+  try { await video.play(); } catch (e) { /* autoplay blocked; muted inline usually passes */ }
+
+  // wait for real dimensions before drawing
+  await new Promise((resolve) => {
+    if (video.videoWidth > 0) return resolve();
+    const t = setTimeout(resolve, 4000);
+    video.addEventListener('loadedmetadata', () => { clearTimeout(t); resolve(); }, { once: true });
+  });
+
+  const track = stream.getVideoTracks()[0];
+  state.status.cam = 'مفتوحة';
+  state.status.size = video.videoWidth ? `${video.videoWidth}×${video.videoHeight}` : 'بدون أبعاد';
+  state.status.track = track ? (track.label || 'camera') : '—';
+  if (!video.videoWidth) state.status.err = 'الفيديو مش بيبعت أبعاد';
+  setStatus();
+
   state.running = true;
   el('cam-pill').classList.remove('off');
   loop(video);
@@ -278,6 +337,14 @@ function loop(video) {
       }
     }
     handleFrame(pose, hands, now);
+    state.status.seen = (state.lastHands ? state.lastHands.length : 0);
+    state.frames = (state.frames || 0) + 1;
+    if (!state.fpsAt) state.fpsAt = now;
+    if (now - state.fpsAt > 1000) {
+      state.status.fps = Math.round((state.frames * 1000) / (now - state.fpsAt));
+      state.frames = 0; state.fpsAt = now;
+      setStatus();
+    }
     draw(ctx, canvas, pose, hands, now);
     requestAnimationFrame(tick);
   };
@@ -474,6 +541,10 @@ window.addEventListener('DOMContentLoaded', async () => {
     el('word').classList.remove('empty');
     state.speaking = true;
     paintSpeaking();
+    // design review only: sample numbers so the strip is visible in the mock
+    state.status = { cam: 'مفتوحة', fallback: '', size: '720×1280', fps: 30,
+                     pose: 'ok', hands: 'ok', seen: 1, err: '' };
+    setStatus();
     renderLog();
   }
   const forced = q.get('screen');
@@ -513,10 +584,9 @@ async function startIfNeeded() {
   try {
     await startEngine();
   } catch (e) {
-    console.error('engine start failed', e);
+    fail('بدء التشغيل', e);
     el('cam-pill').classList.add('off');
     el('cam-pill').lastChild.textContent = ' الكاميرا مقفولة';
-    show('s3');
   }
 }
 
