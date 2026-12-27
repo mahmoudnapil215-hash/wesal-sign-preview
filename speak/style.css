@@ -82,8 +82,8 @@ body {
   flex: 1 1 auto;
   min-height: 9rem;
   margin: 0.4rem 0 0;
-  opacity: 0.5;
-  transition: opacity 220ms ease;
+  opacity: 0;
+  transition: opacity 200ms ease;
 }
 .wave.on { opacity: 1; }
 .wave i {
@@ -120,7 +120,7 @@ body {
   flex: 0 0 auto;
   white-space: nowrap;
   display: inline-flex; align-items: center; gap: 0.8rem;
-  height: 4.4rem; padding: 0 1.5rem;
+  height: max(4.4rem, 38px); padding: 0 1.5rem;
   border-radius: 99rem;
   border: 1px solid var(--line);
   background: #0E0F12;
@@ -141,13 +141,18 @@ body {
 .speed-pill {
   flex: 1;
   max-width: 16rem;
-  height: 4.4rem;
+  height: max(4.4rem, 40px);
+  padding: 0;
   border-radius: 99rem;
   border: 1px solid var(--line);
   background: #101114;
   color: var(--txt-2);
   font-family: inherit;
   font-size: max(1.6rem, 16px);
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 .speed-pill.active {
@@ -157,17 +162,27 @@ body {
   font-weight: 600;
 }
 
-.warn {
-  margin: 1.6rem 0 0;
-  padding: 1.2rem 1.6rem;
-  border-radius: 1.4rem;
-  border: 1px solid rgba(232, 180, 180, 0.28);
-  background: rgba(232, 180, 180, 0.06);
-  color: #E8B4B4;
-  font-size: 1.35rem;
-  line-height: 1.6;
-  flex: 0 0 auto;
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(10.2rem + env(safe-area-inset-bottom));
+  transform: translate(-50%, 0.8rem);
+  width: max-content;
+  max-width: min(88vw, 520px);
+  padding: 1.1rem 2rem;
+  border-radius: 1.8rem;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(24,26,30,0.96);
+  color: var(--txt-2);
+  font-size: max(1.4rem, 14px);
+  line-height: 1.5;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease, transform 200ms ease;
+  z-index: 9;
 }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 /* ---------- chat ---------- */
 .chat-wrap {
@@ -298,4 +313,3 @@ body {
 }
 .ghost-btn { font-size: max(1.4rem, 14px); gap: 0.5rem; }
 .empty { font-size: max(1.6rem, 16px); }
-.warn { font-size: max(1.35rem, 14px); }

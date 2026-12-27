@@ -12,6 +12,7 @@ const state = {
   voices: [],
   speaking: null,
   unlocked: false,
+  hasArabic: true,
 };
 
 /* ---------------- voices ---------------- */
@@ -23,7 +24,22 @@ function pickVoice() {
     arabic.find((v) => /^ar[-_]EG/i.test(v.lang)) ||
     arabic[0] ||
     null;
-  el('warn').hidden = arabic.length > 0;
+  state.hasArabic = arabic.length > 0;
+}
+
+/* a short, quiet note in the moment it is needed — never a permanent banner */
+let toastTimer = null;
+function toast(msg) {
+  const t = el('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.hidden = false;
+  requestAnimationFrame(() => t.classList.add('show'));
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    t.classList.remove('show');
+    setTimeout(() => { t.hidden = true; }, 220);
+  }, 4200);
 }
 
 speechSynthesis.onvoiceschanged = pickVoice;
@@ -53,6 +69,9 @@ function setWave(on) {
 
 function speak(text, bubble) {
   if (!text) return;
+  if (!state.hasArabic) {
+    toast('مفيش صوت عربي على الجهاز ده — جرّب تنزّل صوت عربي من إعدادات الجهاز.');
+  }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = state.voice ? state.voice.lang : 'ar-EG';
