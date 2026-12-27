@@ -30,6 +30,27 @@ speechSynthesis.onvoiceschanged = pickVoice;
 
 /* ---------------- speaking ---------------- */
 
+/* the waveform mirrors the real speech state, nothing else */
+function buildWave() {
+  const box = el('wave');
+  if (!box || box.childElementCount) return;
+  const N = 34;
+  for (let i = 0; i < N; i++) {
+    const b = document.createElement('i');
+    const mid = 1 - Math.abs(i - (N - 1) / 2) / ((N - 1) / 2);
+    b.style.height = (0.7 + mid * 7.2).toFixed(2) + 'rem';
+    b.style.width = (0.28 + mid * 0.26).toFixed(2) + 'rem';
+    b.style.animationDelay = (-(i * 61) % 900) + 'ms';
+    b.style.animationDuration = (700 + ((i * 37) % 420)) + 'ms';
+    box.appendChild(b);
+  }
+}
+
+function setWave(on) {
+  const box = el('wave');
+  if (box) box.classList.toggle('on', !!on);
+}
+
 function speak(text, bubble) {
   if (!text) return;
   speechSynthesis.cancel();
@@ -44,9 +65,12 @@ function speak(text, bubble) {
   const done = () => {
     if (bubble) bubble.classList.remove('speaking');
     if (state.speaking === bubble) state.speaking = null;
+    setWave(false);
   };
+  u.onstart = () => setWave(true);
   u.onend = done;
   u.onerror = done;
+  setWave(true);
   speechSynthesis.speak(u);
 }
 
@@ -101,6 +125,7 @@ function send() {
 
 window.addEventListener('DOMContentLoaded', () => {
   pickVoice();
+  buildWave();
   window.addEventListener('pointerdown', unlockOnce);
 
   el('composer').addEventListener('submit', (e) => {
@@ -131,6 +156,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   el('clear').addEventListener('click', () => {
     speechSynthesis.cancel();
+    setWave(false);
     el('chat').innerHTML = '<p class="empty" id="empty">مفيش كلام لسه.<br />اكتب تحت ودوس «انطق».</p>';
   });
 
