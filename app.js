@@ -15,10 +15,12 @@ import { FilesetResolver, HandLandmarker, PoseLandmarker } from './assets/vision
 import { initVoice, playSign, stopVoice, hasClip } from './voice.js';
 import { buildFeatures, PER_FRAME } from './features.js';
 
-const WINDOW_MS = 2400;              // time one sign window covers
-const MOTION_ON = 0.010;
-const MOTION_OFF_MS = 340;
+const WINDOW_MS = 2400;              // longest window kept for one sign
+const MOTION_ON = 0.005;             // smoothed mean landmark speed that starts a sign
+const MOTION_OFF_MS = 180;           // a short still beat ends the sign
 const NO_HAND_MS = 600;
+const LIVE_EVAL_MS = 120;            // re-check while the sign is still moving
+const MIN_FRAMES = 10;               // ~0.6 s at the app's 15 fps feature rate
 const REPEAT_MS = 2200;
 
 const el = (id) => document.getElementById(id);
@@ -39,6 +41,16 @@ const state = {
   speaking: false,
   log: [],
   word: null,
+  segmentStart: 0,
+  delivered: false,
+  lastEval: 0,
+  latency: null,
+  onsetAt: null,
+  motionEma: 0,
+  facing: 'user',
+  stream: null,
+  windows: [],
+  windowMs: 800,
 };
 
 /* ---------------- model + labels ---------------- */
@@ -53,23 +65,44 @@ async function loadModel() {
   return { model, classMap, byLatin };
 }
 
-/* the trainer's reference implementation, unchanged */
-function forestPredict(model, x) {
+/* the trainer's reference implementation, copied unchanged */
+function proba(model, x) {
   const nC = model.classes.length;
-  const proba = new Array(nC).fill(0);
+  const p = new Array(nC).fill(0);
   for (const tree of model.trees) {
-    let node = 0;
-    while (tree.left[node] !== -1) {
-      node = x[tree.feature[node]] <= tree.threshold[node] ? tree.left[node] : tree.right[node];
+    let n = 0;
+    while (tree.left[n] !== -1) {
+      n = x[tree.feature[n]] <= tree.threshold[n] ? tree.left[n] : tree.right[n];
     }
-    const leaf = tree.leaf[node];
-    for (let c = 0; c < nC; c++) proba[c] += leaf[c];
+    const leaf = tree.leaf[n];
+    for (let c = 0; c < nC; c++) p[c] += leaf[c];
   }
-  for (let c = 0; c < nC; c++) proba[c] /= model.trees.length;
-  const order = proba.map((p, i) => [p, i]).sort((a, b) => b[0] - a[0]);
+  for (let c = 0; c < nC; c++) p[c] /= model.trees.length;
+  return p;
+}
+
+function predict(model, x) {
+  const p = proba(model, x);
+  const order = p.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
   const [top, i1] = order[0], [second, i2] = order[1];
-  const speak = top >= model.gate.threshold && (top - second) >= model.gate.margin;
-  return { sign: model.classes[i1], confidence: top, runnerUp: model.classes[i2], speak };
+  const g = model.gate;
+  return {
+    sign: model.classes[i1], confidence: top,
+    runnerUp: model.classes[i2], runnerUpConfidence: second,
+    passesGate: top >= g.threshold && (top - second) >= g.margin,
+  };
+}
+
+function recognizeWindows(model, windows) {
+  const g = model.gate, need = g.agree_windows || 1;
+  const seq = windows.map((w) => predict(model, w)).filter((r) => r.passesGate);
+  for (let i = 0; i + need <= seq.length; i++) {
+    const slice = seq.slice(i, i + need);
+    if (slice.every((r) => r.sign === slice[0].sign)) {
+      return { speak: true, sign: slice[0].sign, confidence: slice[0].confidence };
+    }
+  }
+  return { speak: false };
 }
 
 /* ---------------- per-frame capture ---------------- */
@@ -207,8 +240,9 @@ async function startEngine() {
 
   const video = el('video');
   const stream = await navigator.mediaDevices.getUserMedia({
-    video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 1280 } }, audio: false,
+    video: { facingMode: state.facing, width: { ideal: 720 }, height: { ideal: 1280 } }, audio: false,
   });
+  state.stream = stream;
   video.srcObject = stream;
   await video.play();
   state.running = true;
@@ -253,10 +287,16 @@ function handleFrame(poseRes, handRes, now) {
     return h && h[0] ? h[0].categoryName : (i === 0 ? 'Right' : 'Left');
   });
   const row = frameRow(poseLm, handLms, names);
-  state.buffer.push({ t: now, row, hands: handLms.length, poseLm, handLms, names });
-  while (state.buffer.length && now - state.buffer[0].t > WINDOW_MS + 1200) state.buffer.shift();
+  state.lastPose = poseLm; state.lastHands = handLms;
+  ingest(row, handLms.length, now);
+}
 
-  if (handLms.length > 0) state.lastHandAt = now;
+/* everything after landmark detection, shared by the camera and the offline replay */
+function ingest(row, handCount, now) {
+  state.buffer.push({ t: now, row, hands: handCount });
+  while (state.buffer.length && now - state.buffer[0].t > WINDOW_MS) state.buffer.shift();
+
+  if (handCount > 0) state.lastHandAt = now;
 
   let motion = 0;
   if (state.buffer.length > 1) {
@@ -268,38 +308,72 @@ function handleFrame(poseRes, handRes, now) {
     }
     motion = n ? s / n : 0;
   }
-  if (motion > MOTION_ON) { state.segmentOpen = true; state.lastMotionAt = now; }
+  state.motionEma = 0.35 * motion + 0.65 * state.motionEma;
 
-  if (handLms.length === 0 && now - state.lastHandAt > NO_HAND_MS) {
+  if (state.motionEma > MOTION_ON) {
+    if (!state.segmentOpen) {
+      state.segmentOpen = true;
+      state.segmentStart = now;
+      state.delivered = false;
+      state.onsetAt = now;
+      state.windows = [];
+    }
+    state.lastMotionAt = now;
+  }
+
+  if (handCount === 0 && now - state.lastHandAt > NO_HAND_MS) {
     setWord(null, 'nohand');
     return;
   }
-  if (state.segmentOpen && now - state.lastMotionAt > MOTION_OFF_MS && now - state.lastClassifiedAt > 900) {
-    state.segmentOpen = false;
-    state.lastClassifiedAt = now;
-    classifyWindow(now);
+
+  if (state.segmentOpen) {
+    const still = now - state.lastMotionAt > MOTION_OFF_MS;
+    const long = now - state.segmentStart > WINDOW_MS;
+    if (!still && !long && now - state.lastEval >= LIVE_EVAL_MS) {
+      state.lastEval = now;
+      classifyWindow(now, true);
+    }
+    if ((still || long) && now - state.lastClassifiedAt > 300) {
+      state.segmentOpen = false;
+      state.lastClassifiedAt = now;
+      classifyWindow(now, false);
+    }
   }
 }
 
-function classifyWindow(now) {
-  const frames = state.buffer.filter((f) => f.t >= state.lastMotionAt - WINDOW_MS && f.t <= state.lastMotionAt);
-  if (frames.length < 10) return;  // the 10-chunk layout needs a real window
-  const feat = buildFeatures(frames.map((f) => f.row), 1); // frames are already every 2nd
+function classifyWindow(now, live) {
+  const span = state.windowMs;
+  let frames = state.buffer.filter((f) => f.t >= now - span);
+  if (frames.length < MIN_FRAMES) frames = state.buffer.slice(-MIN_FRAMES);
+  if (frames.length < MIN_FRAMES) return;
+  const feat = buildFeatures(frames.map((f) => f.row), 1);
   if (!feat) return;
-  const pred = forestPredict(state.model, feat);
-  const d = decide(frames, pred);
-  if (d.ok) {
-    const repeat = d.label === state.lastLabel && now - state.lastSpokenAt < REPEAT_MS;
-    setWord(d.label, 'read');
-    if (!repeat) {
-      state.lastLabel = d.label;
-      state.lastSpokenAt = now;
-      addLog({ type: 'word', text: d.label, t: now });
-      speak(d.label, pred.sign);
+
+  state.windows.push(feat);
+  if (state.windows.length > 6) state.windows.shift();
+
+  const res = recognizeWindows(state.model, state.windows);
+  state.lastPred = { sign: res.speak ? res.sign : null, conf: res.confidence ? Math.round(res.confidence * 1000) / 1000 : null, speak: res.speak };
+  if (!res.speak) {
+    if (!live) {
+      setWord(null, 'unsure');
+      addLog({ type: 'silent', t: now });
     }
-  } else {
-    setWord(null, d.why === 'nohand' ? 'nohand' : 'unsure');
-    addLog({ type: 'silent', t: now });
+    return;
+  }
+  const entry = state.byLatin[res.sign];
+  const usable = entry && entry.status === 'ok';
+  if (!usable) { if (!live) addLog({ type: 'silent', t: now }); return; }
+
+  const label = entry.arabic;
+  const repeat = label === state.lastLabel && now - state.lastSpokenAt < REPEAT_MS;
+  setWord(label, 'read');
+  if (state.latency === null && state.onsetAt) state.latency = Math.round(now - state.onsetAt);
+  if (!repeat) {
+    state.lastLabel = label;
+    state.lastSpokenAt = now;
+    addLog({ type: 'word', text: label, t: now });
+    speak(label, res.sign);
   }
 }
 
@@ -356,8 +430,8 @@ function draw(ctx, canvas, poseRes, handRes, now) {
     ctx.lineWidth = Math.max(1, W * 0.0022);
     for (const [a, b] of HAND_EDGES) {
       ctx.beginPath();
-      ctx.moveTo((1 - lm[a].x) * W, lm[a].y * H);
-      ctx.lineTo((1 - lm[b].x) * W, lm[b].y * H);
+      ctx.moveTo(lm[a].x * W, lm[a].y * H);
+      ctx.lineTo(lm[b].x * W, lm[b].y * H);
       ctx.stroke();
     }
     for (const p of lm) {
@@ -381,6 +455,7 @@ const DEMO_LOG = ['صباح الخير', 'أنا', 'اسمي', 'عايز', null,
 
 window.addEventListener('DOMContentLoaded', async () => {
   await initVoice();
+  el('flip').onclick = flipCamera;
   el('to-log').onclick = () => show('s2');
   el('back2').onclick = () => show('s1');
   el('back3').onclick = () => show('s1');
@@ -417,6 +492,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     renderLog();
   }
   const forced = q.get('screen');
+  if (q.get('sim') === '1') { startSim(); return; }
   if (forced === '2') show('s2');
   else if (forced === '3') show('s3');
   else if (q.get('demo') === '1') startDemoCanvas();
@@ -457,4 +533,62 @@ async function startIfNeeded() {
     el('cam-pill').lastChild.textContent = ' الكاميرا مقفولة';
     show('s3');
   }
+}
+
+/* offline replay of a recorded sign: drives the same decision path with real
+   landmark rows and reports how long it took from first motion to the word. */
+async function startSim() {
+  const { model, classMap, byLatin } = await loadModel();
+  state.model = model; state.byLatin = byLatin;
+  const sim = await fetch('./sim_mafish.json').then((r) => r.json());
+  const report = (m) => { try { fetch('/report', { method: 'POST', body: m }); } catch (e) {} };
+  let i = 0;
+  const timer = setInterval(() => {
+    if (i >= sim.rows.length) {
+      clearInterval(timer);
+      report('SIM done latency=' + state.latency + 'ms word=' + state.word + ' pred=' + JSON.stringify(state.lastPred) + ' buf=' + state.buffer.length + ' log=' + state.log.map(r => r.text || '·').join(','));
+      return;
+    }
+    ingest(Float32Array.from(sim.rows[i]), 1, performance.now());
+    i++;
+  }, sim.step_ms);
+  setTimeout(() => { report('SIM timeout latency=' + state.latency + ' word=' + state.word); }, 8000);
+}
+
+/* switch between the front and the back camera, starting the sign fresh */
+async function flipCamera() {
+  if (!state.stream) return;
+  state.facing = state.facing === 'user' ? 'environment' : 'user';
+  try {
+    state.stream.getTracks().forEach((t) => t.stop());
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: state.facing, width: { ideal: 720 }, height: { ideal: 1280 } }, audio: false,
+    });
+    state.stream = stream;
+    const video = el('video');
+    video.srcObject = stream;
+    await video.play();
+    resetForNewCamera();
+  } catch (e) {
+    state.facing = state.facing === 'user' ? 'environment' : 'user';
+  }
+}
+
+/* nothing from the old camera may leak into the next sign */
+function resetForNewCamera() {
+  state.buffer = [];
+  state.windows = [];
+  state.segmentOpen = false;
+  state.segmentStart = 0;
+  state.lastMotionAt = 0;
+  state.lastClassifiedAt = 0;
+  state.lastLabel = null;
+  state.onsetAt = null;
+  state.latency = null;
+  state.motionEma = 0;
+  state.word = null;
+  const w = el('word');
+  if (w) { w.textContent = 'مستني إشارة'; w.classList.add('empty'); }
+  const cap = el('cap');
+  if (cap) cap.textContent = 'الإشارة';
 }
