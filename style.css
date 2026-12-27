@@ -93,7 +93,7 @@ body {
   width: 100%; height: 100%;
   object-fit: cover;
   opacity: 0.55;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
 }
 .cam-card canvas.overlay {

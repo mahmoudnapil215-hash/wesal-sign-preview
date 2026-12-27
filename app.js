@@ -275,7 +275,7 @@ async function startEngine() {
   let stream = null;
   try {
     stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: state.facing, width: { ideal: 1080 }, height: { ideal: 1920 }, zoom: { ideal: 1 } },
+      video: { facingMode: state.facing, width: { ideal: 720 }, height: { ideal: 1280 } },
       audio: false,
     });
   } catch (e) {
@@ -304,6 +304,7 @@ async function startEngine() {
 
   const track = stream.getVideoTracks()[0];
   state.status.cam = 'مفتوحة';
+  state.videoW = video.videoWidth; state.videoH = video.videoHeight;
   state.status.size = video.videoWidth ? `${video.videoWidth}×${video.videoHeight}` : 'بدون أبعاد';
   state.status.track = track ? (track.label || 'camera') : '—';
   if (!video.videoWidth) state.status.err = 'الفيديو مش بيبعت أبعاد';
@@ -476,14 +477,21 @@ function draw(ctx, canvas, poseRes, handRes, now) {
   if (!W) return;
 
   const mirror = state.facing === 'user';
+  const vw = state.videoW || 0, vh = state.videoH || 0;
+  let ox = 0, oy = 0, dw = W, dh = H;
+  if (vw && vh && !window.__demoHands) {
+    const sc = Math.min(W / vw, H / vh);
+    dw = vw * sc; dh = vh * sc;
+    ox = (W - dw) / 2; oy = (H - dh) / 2;
+  }
   const hands = (handRes && handRes.landmarks) || (window.__demoHands || []);
   for (const lm of hands) {
     ctx.strokeStyle = 'rgba(226,228,234,0.75)';
     ctx.lineWidth = Math.max(1, W * 0.0022);
     for (const [a, b] of HAND_EDGES) {
       ctx.beginPath();
-      ctx.moveTo((mirror ? 1 - lm[a].x : lm[a].x) * W, lm[a].y * H);
-      ctx.lineTo((mirror ? 1 - lm[b].x : lm[b].x) * W, lm[b].y * H);
+      ctx.moveTo(ox + (mirror ? 1 - lm[a].x : lm[a].x) * dw, oy + lm[a].y * dh);
+      ctx.lineTo(ox + (mirror ? 1 - lm[b].x : lm[b].x) * dw, oy + lm[b].y * dh);
       ctx.stroke();
     }
     for (const p of lm) {
@@ -611,17 +619,24 @@ async function startSim() {
 }
 
 /* switch between the front and the back camera, starting the sign fresh */
+
+/* nothing from the old camera may leak into the next sign */
+
+/* keep the selfie-mirror class in sync with the active camera */
+function widen(stream) {
+  const card = el('cam-card');
+  if (card) card.classList.toggle('front', state.facing === 'user');
+}
+
+/* switch between the front and the back camera, starting the sign fresh */
 async function flipCamera() {
   if (!state.stream) return;
   state.facing = state.facing === 'user' ? 'environment' : 'user';
   try {
     state.stream.getTracks().forEach((t) => t.stop());
     const stream = await navigator.mediaDevices.getUserMedia({
-      video: {
-        facingMode: state.facing,
-        width: { ideal: 1080 }, height: { ideal: 1920 },
-        zoom: { ideal: 1 },
-      }, audio: false,
+      video: { facingMode: state.facing, width: { ideal: 720 }, height: { ideal: 1280 } },
+      audio: false,
     });
     state.stream = stream;
     widen(stream);
@@ -653,17 +668,3 @@ function resetForNewCamera() {
   if (cap) cap.textContent = 'الإشارة';
 }
 
-/* push the camera to its widest zoom and keep the mirror class in sync */
-async function widen(stream) {
-  const track = stream.getVideoTracks()[0];
-  if (!track || !track.getCapabilities) return;
-  try {
-    const cap = track.getCapabilities();
-    if (cap.zoom) {
-      const z = Math.max(cap.zoom.min, 1);
-      await track.applyConstraints({ advanced: [{ zoom: z }] });
-    }
-  } catch (e) { /* camera without zoom control */ }
-  const card = el('cam-card');
-  if (card) card.classList.toggle('front', state.facing === 'user');
-}
