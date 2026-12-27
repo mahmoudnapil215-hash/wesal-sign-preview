@@ -16,19 +16,7 @@
       امسح الكل
     </button>
     <div class="brand">
-      <span class="mark" aria-hidden="true">
-        <svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="url(#silver)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <defs>
-            <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#FFFFFF"/>
-              <stop offset="55%" stop-color="#C9CCD3"/>
-              <stop offset="100%" stop-color="#8E9199"/>
-            </linearGradient>
-          </defs>
-          <path d="M20 11h13a5 5 0 0 1 5 5v7a5 5 0 0 1-5 5h-2l-5 5v-5h-6a5 5 0 0 1-5-5v-7a5 5 0 0 1 5-5z"/>
-          <path d="M13 20H9a4 4 0 0 0-4 4v6a4 4 0 0 0 4 4h2l4 4v-4h4a4 4 0 0 0 4-4"/>
-        </svg>
-      </span>
+      <span class="mark" aria-hidden="true"><img src="assets/logo.png" alt="شعار وصال" /></span>
       <div class="titles">
         <h1>مساعد وصال</h1>
         <p>اكتب اللي عايز تقوله</p>
@@ -44,11 +32,18 @@
 
   <p class="warn" id="warn" hidden>مفيش صوت عربي على الجهاز ده — الكلام ممكن يطلع بصوت غلط. جرّب تنزّل صوت عربي من إعدادات الجهاز.</p>
 
+  <div class="chat-wrap">
+    <div class="watermark" aria-hidden="true">
+      <img src="assets/logo.png" alt="" />
+      <span>وصال</span>
+    </div>
+
   <main class="chat" id="chat" aria-live="polite">
     <p class="empty" id="empty">مفيش كلام لسه.<br />اكتب تحت ودوس «انطق».</p>
   </main>
 
   <div class="wave" id="wave" aria-hidden="true"></div>
+  </div>
 
   <form class="composer" id="composer" autocomplete="off">
     <textarea id="input" rows="1" placeholder="اكتب هنا…" aria-label="النص"></textarea>
