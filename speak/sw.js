@@ -1,11 +1,12 @@
 /* keeps the speak page working with no network after the first visit */
-const CACHE = 'wesal-speak-v8';
+const CACHE = 'wesal-speak-v9';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
   './app.js',
   './assets/watermark.png',
+  './assets/brand-mark.png',
   './fonts/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscQyyS4J0.woff2',
   './fonts/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscSCyS4J0.woff2',
   './fonts/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscRiyS.woff2',

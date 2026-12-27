@@ -42,36 +42,42 @@ body {
 
 /* ---------- header ---------- */
 .bar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  display: flex;
   align-items: center;
   gap: 1.2rem;
   padding: 2.6rem 0 0;
   flex: 0 0 auto;
 }
-.bar .ghost-btn { grid-column: 1; justify-self: start; }
-.brand { grid-column: 2; }
-.bar-spacer { grid-column: 3; }
-.titles { text-align: center; flex: 1; }
-.titles h1 { margin: 0; font-size: max(2.6rem, 26px); font-weight: 700; }
-.titles p { margin: 0.4rem 0 0; font-size: 1.45rem; color: var(--txt-3); }
 .brand {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 1.4rem;
+  gap: 1.2rem;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 .mark {
-  width: max(7rem, 58px); height: max(7rem, 58px);
+  width: max(7.2rem, 48px); height: max(7.2rem, 48px);
   border-radius: 50%;
   border: 1px solid rgba(255,255,255,0.10);
   background: radial-gradient(circle at 32% 26%, #23262C 0%, #0E1013 72%);
   display: flex; align-items: center; justify-content: center;
   flex: 0 0 auto;
+  overflow: hidden;
 }
-.brand .titles { text-align: center; flex: 0 1 auto; }
-.brand .titles h1 { font-size: max(2.8rem, 28px); font-weight: 700; letter-spacing: 0.02em; }
-.brand .titles p { margin-top: 0.2rem; font-size: max(1.6rem, 16px); color: var(--txt-2); }
+.mark img { width: 112%; height: 112%; object-fit: contain; display: block; }
+.titles { text-align: right; min-width: 0; }
+.titles h1 {
+  margin: 0;
+  font-size: max(2.35rem, 23px);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.titles p {
+  margin: 0.15rem 0 0;
+  font-size: max(1.6rem, 16px);
+  color: var(--txt-2);
+  white-space: nowrap;
+}
 
 .wave {
   flex: 0 0 auto;
