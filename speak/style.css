@@ -119,7 +119,7 @@ body {
 .ghost-btn {
   flex: 0 0 auto;
   white-space: nowrap;
-  display: inline-flex; align-items: center; gap: 0.8rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.8rem;
   height: max(4.4rem, 38px); padding: 0 1.5rem;
   border-radius: 99rem;
   border: 1px solid var(--line);
@@ -129,6 +129,15 @@ body {
   font-size: 1.5rem;
   cursor: pointer;
 }
+.clear-btn {
+  width: max(4.4rem, 40px);
+  height: max(4.4rem, 40px);
+  padding: 0;
+  border-radius: 50%;
+  border-color: rgba(226, 90, 90, 0.22);
+  color: #E2554F;
+}
+.clear-btn:active { background: #171313; }
 
 /* ---------- speed ---------- */
 .speed {
@@ -312,4 +321,5 @@ body {
   filter: drop-shadow(0 0 0.6rem rgba(255,255,255,0.18));
 }
 .ghost-btn { font-size: max(1.4rem, 14px); gap: 0.5rem; }
+.clear-btn svg { display: block; }
 .empty { font-size: max(1.6rem, 16px); }
