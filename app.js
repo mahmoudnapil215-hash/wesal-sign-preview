@@ -19,8 +19,8 @@ const WINDOW_MS = 2400;              // longest window kept for one sign
 const MOTION_ON = 0.005;             // smoothed mean landmark speed that starts a sign
 const MOTION_OFF_MS = 180;           // a short still beat ends the sign
 const NO_HAND_MS = 600;
-const LIVE_EVAL_MS = 120;            // re-check while the sign is still moving
-const MIN_FRAMES = 10;               // ~0.6 s at the app's 15 fps feature rate
+const LIVE_EVAL_MS = 90;             // re-check while the sign is still moving
+const MIN_FRAMES = 8;                // ~0.6 s at the app's 15 fps feature rate
 const REPEAT_MS = 2200;
 
 const el = (id) => document.getElementById(id);
@@ -240,9 +240,14 @@ async function startEngine() {
 
   const video = el('video');
   const stream = await navigator.mediaDevices.getUserMedia({
-    video: { facingMode: state.facing, width: { ideal: 720 }, height: { ideal: 1280 } }, audio: false,
+    video: {
+      facingMode: state.facing,
+      width: { ideal: 1080 }, height: { ideal: 1920 },
+      zoom: { ideal: 1 },
+    }, audio: false,
   });
   state.stream = stream;
+  widen(stream);
   video.srcObject = stream;
   await video.play();
   state.running = true;
@@ -403,35 +408,15 @@ function draw(ctx, canvas, poseRes, handRes, now) {
   ctx.clearRect(0, 0, W, H);
   if (!W) return;
 
-  const demo = new URLSearchParams(location.search).get('demo') === '1';
-  const phase = (now % 2600) / 2600;
-  const y = demo ? H * 0.52 : H * (0.30 + 0.36 * (0.5 - 0.5 * Math.cos(phase * Math.PI * 2)));
-  const alpha = state.segmentOpen ? 0.95 : 0.45;
-  const g = ctx.createLinearGradient(0, y, W, y);
-  g.addColorStop(0, 'rgba(233,234,238,0)');
-  g.addColorStop(0.18, `rgba(240,241,245,${alpha * 0.85})`);
-  g.addColorStop(0.5, `rgba(255,255,255,${alpha})`);
-  g.addColorStop(0.82, `rgba(240,241,245,${alpha * 0.85})`);
-  g.addColorStop(1, 'rgba(233,234,238,0)');
-  ctx.save();
-  ctx.shadowColor = `rgba(224,226,232,${0.85 * alpha})`;
-  ctx.shadowBlur = 30;
-  ctx.strokeStyle = g;
-  ctx.lineWidth = Math.max(1.6, W * 0.004);
-  ctx.beginPath(); ctx.moveTo(W * 0.10, y); ctx.lineTo(W * 0.90, y); ctx.stroke();
-  ctx.shadowBlur = 12;
-  ctx.lineWidth = Math.max(0.8, W * 0.0016);
-  ctx.beginPath(); ctx.moveTo(W * 0.20, y); ctx.lineTo(W * 0.80, y); ctx.stroke();
-  ctx.restore();
-
+  const mirror = state.facing === 'user';
   const hands = (handRes && handRes.landmarks) || (window.__demoHands || []);
   for (const lm of hands) {
     ctx.strokeStyle = 'rgba(226,228,234,0.75)';
     ctx.lineWidth = Math.max(1, W * 0.0022);
     for (const [a, b] of HAND_EDGES) {
       ctx.beginPath();
-      ctx.moveTo(lm[a].x * W, lm[a].y * H);
-      ctx.lineTo(lm[b].x * W, lm[b].y * H);
+      ctx.moveTo((mirror ? 1 - lm[a].x : lm[a].x) * W, lm[a].y * H);
+      ctx.lineTo((mirror ? 1 - lm[b].x : lm[b].x) * W, lm[b].y * H);
       ctx.stroke();
     }
     for (const p of lm) {
@@ -562,9 +547,14 @@ async function flipCamera() {
   try {
     state.stream.getTracks().forEach((t) => t.stop());
     const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: state.facing, width: { ideal: 720 }, height: { ideal: 1280 } }, audio: false,
+      video: {
+        facingMode: state.facing,
+        width: { ideal: 1080 }, height: { ideal: 1920 },
+        zoom: { ideal: 1 },
+      }, audio: false,
     });
     state.stream = stream;
+    widen(stream);
     const video = el('video');
     video.srcObject = stream;
     await video.play();
@@ -591,4 +581,19 @@ function resetForNewCamera() {
   if (w) { w.textContent = 'مستني إشارة'; w.classList.add('empty'); }
   const cap = el('cap');
   if (cap) cap.textContent = 'الإشارة';
+}
+
+/* push the camera to its widest zoom and keep the mirror class in sync */
+async function widen(stream) {
+  const track = stream.getVideoTracks()[0];
+  if (!track || !track.getCapabilities) return;
+  try {
+    const cap = track.getCapabilities();
+    if (cap.zoom) {
+      const z = Math.max(cap.zoom.min, 1);
+      await track.applyConstraints({ advanced: [{ zoom: z }] });
+    }
+  } catch (e) { /* camera without zoom control */ }
+  const card = el('cam-card');
+  if (card) card.classList.toggle('front', state.facing === 'user');
 }
