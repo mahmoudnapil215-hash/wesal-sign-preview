@@ -1,5 +1,5 @@
 /* keeps the speak page working with no network after the first visit */
-const CACHE = 'wesal-speak-v9';
+const CACHE = 'wesal-speak-v10';
 const ASSETS = [
   './',
   './index.html',

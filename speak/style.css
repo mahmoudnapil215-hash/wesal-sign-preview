@@ -56,15 +56,50 @@ body {
   flex: 1 1 auto;
 }
 .mark {
+  position: relative;
   width: max(7.2rem, 48px); height: max(7.2rem, 48px);
   border-radius: 50%;
-  border: 1px solid rgba(255,255,255,0.10);
-  background: radial-gradient(circle at 32% 26%, #23262C 0%, #0E1013 72%);
   display: flex; align-items: center; justify-content: center;
   flex: 0 0 auto;
-  overflow: hidden;
+  padding: 5px;
+  background:
+    conic-gradient(from 135deg,
+      #FFFFFF 0deg, #E7EAEF 42deg, #8E939B 96deg, #666B72 142deg,
+      #B9BEC6 192deg, #F8F9FB 238deg, #C2C7CE 288deg, #7E838B 330deg,
+      #FFFFFF 360deg);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22);
 }
-.mark img { width: 112%; height: 112%; object-fit: contain; display: block; }
+.mark::before {
+  content: "";
+  position: absolute; inset: 0; border-radius: 50%;
+  background:
+    radial-gradient(60% 42% at 30% 12%, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0) 70%),
+    linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 46%, rgba(0,0,0,0.28) 100%);
+  opacity: 0.85;
+  pointer-events: none;
+}
+.mark::after {
+  content: "";
+  position: absolute; inset: 5px; border-radius: 50%;
+  background: radial-gradient(circle at 34% 22%, #30343B 0%, #1A1C21 56%, #0A0B0E 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.28),
+    0 1px 1px rgba(255, 255, 255, 0.10),
+    inset 0 2px 3px rgba(0, 0, 0, 0.9),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+.mark img {
+  position: relative; z-index: 2;
+  width: 72%; height: 72%;
+  object-fit: contain; display: block;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,0.55));
+}
 .titles { text-align: right; min-width: 0; }
 .titles h1 {
   margin: 0;
@@ -288,13 +323,6 @@ body {
 }
 .send:disabled { opacity: 0.45; }
 
-.mark img {
-  width: 82%;
-  height: 82%;
-  object-fit: contain;
-  image-rendering: auto;
-  filter: drop-shadow(0 0 0.6rem rgba(255,255,255,0.18));
-}
 .ghost-btn { font-size: max(1.4rem, 14px); gap: 0.5rem; }
 .clear-btn svg { display: block; }
 .empty { font-size: max(1.6rem, 16px); }
